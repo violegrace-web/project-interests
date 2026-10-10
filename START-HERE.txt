@@ -1,0 +1,32 @@
+Project Interests - standalone hosted agreement package
+
+This folder contains the online agreement service, not Hebron or the local laptop app.
+It has not been deployed. Public payment execution and native issuance are disabled.
+The separate native lifecycle tools and their research/test dependencies remain in
+the original source workspace; they are not secretly enabled by this web package.
+
+Free preview: read operations/HOSTING-OPTIONS.md. For a product-only repository,
+choose this folder's root render.yaml in Render. It uses ./operations/Dockerfile
+and the root build context. The nested operations/render.yaml is the original
+Hebron-repository variant; do not select that variant for this standalone folder.
+You still need actual hosting, database and OIDC accounts, restricted database
+credentials, a migrated schema and exact HTTPS sign-in configuration. No keys,
+saved drafts, real database, email account or paid subscription is included.
+
+Build from THIS folder:
+  docker build -f operations/Dockerfile -t project-interests-service:local .
+
+For ordinary Node/PostgreSQL hosting, use operations/README.md. Start from
+operations/.env.production.example and generate your own secrets as documented.
+The operator scripts need Node 22+; the web Dockerfile builds with Node 24.
+The runtime database role is distinct from the migration owner. Do not use an
+existing application's database. Do not make the local laptop server public.
+
+See ONLINE-SERVICE.md and PRODUCTION-REVIEW.md for implemented behavior and the
+unfinished financial journey. A free preview is not a real-money release or a
+claim of five million simultaneous users. The source workspace retains all tests
+and evidence; this allowlist package intentionally excludes test fixtures.
+
+PACKAGE-MANIFEST.json lists every included file and its SHA-256. Copied source
+files carry sourceSha256; generated files have their package hash only. The
+manifest is a local integrity record, not a digital signature or a security audit.

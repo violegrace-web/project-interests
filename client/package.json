@@ -1,0 +1,8 @@
+{
+  "name": "project-interests-client",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "esbuild entry.js --bundle --format=esm --minify --outfile=../public/oidc-client.js"},
+  "dependencies": {"oidc-client-ts": "3.3.0"},
+  "devDependencies": {"esbuild": "0.25.12"}
+}

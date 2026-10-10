@@ -1,0 +1,12 @@
+{
+  "name": "project-interests-hosted",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node service/src/server.mjs",
+    "migrate": "node service/src/migrate.mjs"
+  }
+}

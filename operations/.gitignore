@@ -1,0 +1,6 @@
+.env.production
+!.env.production.example
+secrets/
+backups/
+evidence/
+*.partial

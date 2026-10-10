@@ -1,0 +1,18 @@
+{
+  "format": "project-interests-production-release-evidence-v1",
+  "futureTargetConcurrentUsers": 5000000,
+  "initialMeasuredConcurrentCapacity": null,
+  "releaseDecision": "not-approved",
+  "gates": [
+    {"id":"hosting-dns-tls","status":"missing","evidence":null,"required":"Chosen suitable hosting, verified domain/DNS, real TLS, restricted admin, redundancy/failover design and named operator."},
+    {"id":"identity","status":"missing","evidence":null,"required":"Real OIDC tenant/client, exact callbacks, verified-email policy, issuer/audience negative tests, key rotation, recovery and genuine token smoke test."},
+    {"id":"data-isolation","status":"unverified-release","evidence":null,"required":"Dedicated database, migrated schema, actual NONOWNER/NOSUPERUSER/NOBYPASSRLS runtime credential tests, cross-tenant negative cases and bounded connection pools."},
+    {"id":"work-and-shares","status":"missing","evidence":null,"required":"Approved operating entity/countries, precise work and earnings-share rights, qualified legal/tax classification, disclosed refunds/disputes/fees, immutable acceptance and required native issuance authority."},
+    {"id":"provider","status":"missing","evidence":null,"required":"Written provider approval for actual SA marketplace work+earnings-share/native funds flow, recipient countries, live restricted credentials, KYC/sanctions and payout eligibility."},
+    {"id":"financial-reconciliation","status":"missing","evidence":null,"required":"Externally authoritative collection/native issuance/payout confirmation, duplicate/reordered events, refunds/chargebacks, reconciliation, unavailable-provider recovery and tested launch gates."},
+    {"id":"recovery","status":"unverified-release","evidence":null,"required":"Encrypted offsite immutable backups, independently retrievable keys, successful dated restore drill, restored application/native/provider reconciliation and measured RPO/RTO."},
+    {"id":"capacity","status":"unmeasured","evidence":null,"required":"Establish and measure actual small-launch workload/SLO. Any later five-million-simultaneous-user claim separately requires defined actions/polling/connections, representative data, concurrent load/soak/p95/p99/error/pool/IO/WAL results, load-generator headroom and failover under load. Stored accounts and assumption calculators do not prove concurrency."},
+    {"id":"security-operations","status":"missing","evidence":null,"required":"Pinned scanned images/locks/SBOM, secret manager, HTTPS/headers, rate/abuse controls, privacy/retention, real tested alert destination, incident and second-operator key recovery."},
+    {"id":"release-approval","status":"missing","evidence":null,"required":"Dated independent review of exact source/image/config and explicit launch decision after all required evidence is accepted."}
+  ]
+}

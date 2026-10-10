@@ -1,0 +1,121 @@
+name: project-interests-prod
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_bootstrap_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [db_bootstrap_password, db_owner_password, db_app_password]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/20-project-interests.sh:ro
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d project_interests']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    shm_size: 256mb
+    stop_grace_period: 60s
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: '5'}
+  migrate:
+    image: ${APP_IMAGE:-project-interests-service:local}
+    build:
+      context: ..
+      dockerfile: operations/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+    command: [migrate]
+    environment:
+      NODE_ENV: production
+      PG_TLS_MODE: internal-network
+      DATABASE_USER: project_interests_owner
+      DATABASE_PASSWORD_FILE: /run/secrets/db_owner_password
+      SERVICE_DB_RUNTIME_ROLE: project_interests_app
+    secrets: [db_owner_password]
+    networks: [database]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck: {disable: true}
+    profiles: [tools]
+    logging: *logging
+  api:
+    image: ${APP_IMAGE:-project-interests-service:local}
+    build:
+      context: ..
+      dockerfile: operations/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-bookworm-slim}
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PG_TLS_MODE: internal-network
+      PORT: '8800'
+      DATABASE_USER: project_interests_app
+      DATABASE_PASSWORD_FILE: /run/secrets/db_app_password
+      IDEMPOTENCY_ENCRYPTION_KEY_FILE: /run/secrets/idempotency_key
+      OIDC_ISSUER: ${OIDC_ISSUER:?Set HTTPS OIDC_ISSUER}
+      OIDC_JWKS_URI: ${OIDC_JWKS_URI:?Set HTTPS OIDC_JWKS_URI}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:?Set OIDC_AUDIENCE}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?Set OIDC_CLIENT_ID}
+      OIDC_EMAIL_CLAIM: ${OIDC_EMAIL_CLAIM:-email}
+      OIDC_EMAIL_VERIFIED_CLAIM: ${OIDC_EMAIL_VERIFIED_CLAIM:-email_verified}
+      PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN}
+      PG_POOL_MAX: ${PG_POOL_MAX:-20}
+      PG_STATEMENT_TIMEOUT_MS: '5000'
+      PG_IDLE_TIMEOUT_MS: '30000'
+      HTTP_REQUEST_TIMEOUT_MS: '20000'
+    secrets: [db_app_password, idempotency_key]
+    networks: [database, edge]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: ['/tmp:size=32m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 35s
+    logging: *logging
+  proxy:
+    image: ${PROXY_IMAGE:-project-interests-proxy:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+      args:
+        CADDY_IMAGE: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports: ['80:8080', '443:8443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy_data:/data
+      - proxy_config:/config
+    networks: [edge]
+    read_only: true
+    tmpfs: ['/tmp:size=16m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+secrets:
+  db_bootstrap_password: {file: '${DB_BOOTSTRAP_PASSWORD_FILE:-./secrets/db-bootstrap-password}'}
+  db_owner_password: {file: '${DB_OWNER_PASSWORD_FILE:-./secrets/db-owner-password}'}
+  db_app_password: {file: '${DB_APP_PASSWORD_FILE:-./secrets/db-app-password}'}
+  idempotency_key: {file: '${IDEMPOTENCY_KEY_FILE:-./secrets/idempotency-key}'}
+volumes:
+  database:
+  proxy_data:
+  proxy_config:
+networks:
+  database: {internal: true}
+  edge:

@@ -1,0 +1,28 @@
+{
+  email {$ACME_EMAIL}
+  http_port 8080
+  https_port 8443
+  admin off
+}
+{$DOMAIN} {
+  encode zstd gzip
+  request_body {
+    max_size 1MB
+  }
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    -Server
+  }
+  # Health probes are internal; a public caller cannot query infrastructure state.
+  @internal path /healthz /readyz
+  respond @internal 404
+  reverse_proxy api:8800 {
+    transport http {
+      dial_timeout 5s
+      response_header_timeout 25s
+    }
+  }
+  # Access logging is deliberately omitted: no auth headers, request bodies or tokens.
+}

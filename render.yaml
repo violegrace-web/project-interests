@@ -1,0 +1,39 @@
+# OPTIONAL PREVIEW ONLY. No deployment, payment integration or capacity claim.
+# Standalone package: select this root render.yaml in a product-only repository.
+services:
+  - type: web
+    name: project-interests-preview
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./operations/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /readyz
+    maxShutdownDelaySeconds: 35
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PG_TLS_MODE
+        value: verify-full
+      - key: PG_POOL_MAX
+        value: '5'
+      - key: DATABASE_URL
+        sync: false
+      - key: IDEMPOTENCY_ENCRYPTION_KEY
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: OIDC_ISSUER
+        sync: false
+      - key: OIDC_JWKS_URI
+        sync: false
+      - key: OIDC_AUDIENCE
+        sync: false
+      - key: OIDC_CLIENT_ID
+        sync: false
+      # Override both with exact namespaced access-token claims if required.
+      - key: OIDC_EMAIL_CLAIM
+        value: email
+      - key: OIDC_EMAIL_VERIFIED_CLAIM
+        value: email_verified
